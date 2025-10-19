@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Iuran Manager</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#222222',
+                            ui: '#494949',
+                            element: '#525252',
+                            border: '#656565',
+                            text: '#AAAAAA',
+                            accent: '#BFFF00'
+                        },
+                        light: {
+                            bg: '#FFFFFF',
+                            ui: '#F5F5F5',
+                            element: '#E5E5E5',
+                            border: '#D4D4D4',
+                            text: '#333333',
+                            accent: '#8FCC00'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Poppins', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                        code: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text min-h-screen" x-data="adminApp()">
+    
+    <!-- Navigation -->
+    <nav class="bg-light-ui dark:bg-dark-ui border-b border-light-border dark:border-dark-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <a href="/" class="text-2xl font-bold text-light-accent dark:text-dark-accent font-heading">
+                        💰 Iuran Manager
+                    </a>
+                    <div class="hidden md:flex space-x-4">
+                        <button @click="currentTab = 'users'" :class="currentTab === 'users' ? 'bg-light-element dark:bg-dark-element' : ''" class="px-4 py-2 rounded-lg hover:bg-light-element dark:hover:bg-dark-element transition">
+                            Users
+                        </button>
+                        <button @click="currentTab = 'incomes'" :class="currentTab === 'incomes' ? 'bg-light-element dark:bg-dark-element' : ''" class="px-4 py-2 rounded-lg hover:bg-light-element dark:hover:bg-dark-element transition">
+                            Incomes
+                        </button>
+                        <button @click="currentTab = 'expenses'" :class="currentTab === 'expenses' ? 'bg-light-element dark:bg-dark-element' : ''" class="px-4 py-2 rounded-lg hover:bg-light-element dark:hover:bg-dark-element transition">
+                            Expenses
+                        </button>
+                    </div>
+                </div>
+                
+                <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-light-element dark:bg-dark-element hover:bg-light-border dark:hover:bg-dark-border transition">
+                    <svg class="w-6 h-6 hidden dark:block" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>
+                    </svg>
+                    <svg class="w-6 h-6 block dark:hidden" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Users Tab -->
+        <div x-show="currentTab === 'users'" x-transition>
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold font-heading">Manage Users</h2>
+                <button @click="showCreateUserModal = true" class="px-6 py-3 bg-light-accent dark:bg-dark-accent text-light-bg dark:text-dark-bg rounded-lg font-semibold hover:opacity-90 transition">
+                    + Add User
+                </button>
+            </div>
+            
+            <div class="bg-light-ui dark:bg-dark-ui rounded-xl border border-light-border dark:border-dark-border overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-light-element dark:bg-dark-element">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Name</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Role</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Balance</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Token</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-light-border dark:divide-dark-border">
+                        <template x-for="user in users" :key="user.id">
+                            <tr class="hover:bg-light-element dark:hover:bg-dark-element transition">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 rounded-full bg-light-accent/20 dark:bg-dark-accent/20 flex items-center justify-center text-light-accent dark:text-dark-accent font-semibold" x-text="user.name.charAt(0).toUpperCase()"></div>
+                                        <span class="font-medium" x-text="user.name"></span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium" :class="user.role === 'admin' ? 'bg-red-500/20 text-red-500' : 'bg-blue-500/20 text-blue-500'" x-text="user.role"></span>
+                                </td>
+                                <td class="px-6 py-4 font-semibold text-light-accent dark:text-dark-accent" x-text="formatCurrency(user.balance)"></td>
+                                <td class="px-6 py-4">
+                                    <template x-if="user.unique_token">
+                                        <button @click="copyToken(user.unique_token)" class="text-xs font-code text-light-text/50 dark:text-dark-text/50 hover:text-light-accent dark:hover:text-dark-accent">
+                                            Copy Token
+                                        </button>
+                                    </template>
+                                    <template x-if="!user.unique_token">
+                                        <span class="text-xs text-light-text/30 dark:text-dark-text/30">N/A</span>
+                                    </template>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <template x-if="user.role === 'member'">
+                                        <a :href="`/view/${user.unique_token}`" target="_blank" class="text-sm text-light-accent dark:text-dark-accent hover:underline">
+                                            View Report →
+                                        </a>
+                                    </template>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Incomes Tab -->
+        <div x-show="currentTab === 'incomes'" x-transition>
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold font-heading">Record Income</h2>
+                <button @click="showCreateIncomeModal = true" class="px-6 py-3 bg-light-accent dark:bg-dark-accent text-light-bg dark:text-dark-bg rounded-lg font-semibold hover:opacity-90 transition">
+                    + Add Income
+                </button>
+            </div>
+            
+            <div class="bg-light-ui dark:bg-dark-ui rounded-xl border border-light-border dark:border-dark-border overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-light-element dark:bg-dark-element">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Date</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Member</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Amount</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-light-border dark:divide-dark-border">
+                        <template x-for="income in incomes" :key="income.id">
+                            <tr class="hover:bg-light-element dark:hover:bg-dark-element transition">
+                                <td class="px-6 py-4 text-sm" x-text="formatDate(income.created_at)"></td>
+                                <td class="px-6 py-4" x-text="getUserName(income.user_id)"></td>
+                                <td class="px-6 py-4 font-semibold text-green-500" x-text="formatCurrency(income.amount)"></td>
+                                <td class="px-6 py-4 text-sm" x-text="income.description"></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Expenses Tab -->
+        <div x-show="currentTab === 'expenses'" x-transition>
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold font-heading">Manage Expenses</h2>
+                <button @click="showCreateExpenseModal = true" class="px-6 py-3 bg-light-accent dark:bg-dark-accent text-light-bg dark:text-dark-bg rounded-lg font-semibold hover:opacity-90 transition">
+                    + Create Expense
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <template x-for="expense in expenses" :key="expense.id">
+                    <div class="bg-light-ui dark:bg-dark-ui rounded-xl border border-light-border dark:border-dark-border p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-lg font-semibold mb-1" x-text="expense.description"></h3>
+                                <div class="flex items-center space-x-3 text-sm text-light-text/70 dark:text-dark-text/70">
+                                    <span x-text="formatDate(expense.created_at)"></span>
+                                    <span class="px-2 py-1 rounded text-xs font-medium" :class="expense.status === 'confirmed' ? 'bg-green-500/20 text-green-500' : 'bg-yellow-500/20 text-yellow-500'" x-text="expense.status"></span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-light-accent dark:text-dark-accent" x-text="formatCurrency(expense.amount)"></div>
+                                <template x-if="expense.status === 'draft'">
+                                    <div class="mt-2 space-x-2">
+                                        <button @click="confirmExpense(expense.id)" class="px-4 py-2 bg-green-500 text-white rounded-lg text-sm hover:bg-green-600 transition">
+                                            Confirm
+                                        </button>
+                                        <button @click="deleteExpense(expense.id)" class="px-4 py-2 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600 transition">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <button @click="loadExpenseDetails(expense.id)" class="text-sm text-light-accent dark:text-dark-accent hover:underline">
+                            View Details →
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+        
+    </main>
+    
+    <!-- Create User Modal -->
+    <div x-show="showCreateUserModal" x-transition class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" @click.self="showCreateUserModal = false">
+        <div class="bg-light-ui dark:bg-dark-ui rounded-xl p-8 max-w-md w-full mx-4 border border-light-border dark:border-dark-border">
+            <h3 class="text-2xl font-bold mb-6 font-heading">Add New User</h3>
+            <form @submit.prevent="createUser">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Name</label>
+                    <input x-model="newUser.name" type="text" required class="w-full px-4 py-2 bg-light-element dark:bg-dark-element border border-light-border dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-light-accent dark:focus:ring-dark-accent">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">Role</label>
+                    <select x-model="newUser.role" class="w-full px-4 py-2 bg-light-element dark:bg-dark-element border border-light-border dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-light-accent dark:focus:ring-dark-accent">
+                        <option value="member">Member</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 px-6 py-3 bg-light-accent dark:bg-dark-accent text-light-bg dark:text-dark-bg rounded-lg font-semibold hover:opacity-90 transition">
+                        Create
+                    </button>
+                    <button type="button" @click="showCreateUserModal = false" class="flex-1 px-6 py-3 bg-light-element dark:bg-dark-element rounded-lg font-semibold hover:bg-light-border dark:hover:bg-dark-border transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Create Income Modal -->
+    <div x-show="showCreateIncomeModal" x-transition class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" @click.self="showCreateIncomeModal = false">
+        <div class="bg-light-ui dark:bg-dark-ui rounded-xl p-8 max-w-md w-full mx-4 border border-light-border dark:border-dark-border">
+            <h3 class="text-2xl font-bold mb-6 font-heading">Record Income</h3>
+            <form @submit.prevent="createIncome">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Member</label>
+                    <select x-model="newIncome.user_id" required class="w-full px-4 py-2 bg-light-element dark:bg-dark-element border border-light-border dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-light-accent dark:focus:ring-dark-accent">
+                        <option value="">Select member...</option>
+                        <template x-for="user in users.filter(u => u.role === 'member')" :key="user.id">
+                            <option :value="user.id" x-text="user.name"></option>
+                        </template>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Amount (Rp)</label>
+                    <input x-model.number="newIncome.amount" type="number" required min="1" class="w-full px-4 py-2 bg-light-element dark:bg-dark-element border border-light-border dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-light-accent dark:focus:ring-dark-accent">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">Description</label>
+                    <input x-model="newIncome.description" type="text" required class="w-full px-4 py-2 bg-light-element dark:bg-dark-element border border-light-border dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-light-accent dark:focus:ring-dark-accent">
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 px-6 py-3 bg-light-accent dark:bg-dark-accent text-light-bg dark:text-dark-bg rounded-lg font-semibold hover:opacity-90 transition">
+                        Record
+                    </button>
+                    <button type="button" @click="showCreateIncomeModal = false" class="flex-1 px-6 py-3 bg-light-element dark:bg-dark-element rounded-lg font-semibold hover:bg-light-border dark:hover:bg-dark-border transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Create Expense Modal -->
+    <div x-show="showCreateExpenseModal" x-transition class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 overflow-y-auto" @click.self="showCreateExpenseModal = false">
+        <div class="bg-light-ui dark:bg-dark-ui rounded-xl p-8 max-w-2xl w-full mx-4 my-8 border border-light-border dark:border-dark-border">
+            <h3 class="text-2xl font-bold mb-6 font-heading">Create Expense</h3>
+            <form @submit.prevent="createExpense">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Amount (Rp)</label>
+                    <input x-model.number="newExpense.amount" type="number" required min="1" class="w-full px-4 py-2 bg-light-element dark:bg-dark-element border border-light-border dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-light-accent dark:focus:ring-dark-accent">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Description</label>
+                    <input x-model="newExpense.description" type="text" required class="w-full px-4 py-2 bg-light-element dark:bg-dark-element border border-light-border dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-light-accent dark:focus:ring-dark-accent">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">Allocation Mode</label>
+                    <select x-model="newExpense.allocation_mode" class="w-full px-4 py-2 bg-light-element dark:bg-dark-element border border-light-border dark:border-dark-border rounded-lg focus:outline-none focus:ring-2 focus:ring-light-accent dark:focus:ring-dark-accent">
+                        <option value="auto">Auto (System chooses)</option>
+                        <option value="manual">Manual (Select members)</option>
+                    </select>
+                </div>
+                
+                <template x-if="newExpense.allocation_mode === 'manual'">
+                    <div class="mb-6 p-4 bg-light-element dark:bg-dark-element rounded-lg">
+                        <h4 class="font-semibold mb-3">Select Members & Amounts</h4>
+                        <div class="space-y-2 max-h-60 overflow-y-auto">
+                            <template x-for="user in users.filter(u => u.role === 'member')" :key="user.id">
+                                <div class="flex items-center space-x-3 p-2 hover:bg-light-ui dark:hover:bg-dark-ui rounded">
+                                    <input type="checkbox" :id="'user-' + user.id" @change="toggleUserAllocation(user.id)" class="w-4 h-4">
+                                    <label :for="'user-' + user.id" class="flex-1 cursor-pointer" x-text="user.name + ' (Balance: ' + formatCurrency(user.balance) + ')'"></label>
+                                    <input type="number" :disabled="!isUserSelected(user.id)" @input="updateAllocation(user.id, $event.target.value)" min="0" placeholder="Amount" class="w-32 px-2 py-1 text-sm bg-light-ui dark:bg-dark-bg border border-light-border dark:border-dark-border rounded focus:outline-none focus:ring-1 focus:ring-light-accent dark:focus:ring-dark-accent">
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 px-6 py-3 bg-light-accent dark:bg-dark-accent text-light-bg dark:text-dark-bg rounded-lg font-semibold hover:opacity-90 transition">
+                        Create Draft
+                    </button>
+                    <button type="button" @click="showCreateExpenseModal = false" class="flex-1 px-6 py-3 bg-light-element dark:bg-dark-element rounded-lg font-semibold hover:bg-light-border dark:hover:bg-dark-border transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/admin.js"></script>
+    <script>
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+        }
+        
+        if (localStorage.getItem('darkMode') === 'false') {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iuran Management System</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Alpine.js for interactivity -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        // Dark mode colors
+                        dark: {
+                            bg: '#222222',
+                            ui: '#494949',
+                            element: '#525252',
+                            border: '#656565',
+                            text: '#AAAAAA',
+                            accent: '#BFFF00'
+                        },
+                        // Light mode colors
+                        light: {
+                            bg: '#FFFFFF',
+                            ui: '#F5F5F5',
+                            element: '#E5E5E5',
+                            border: '#D4D4D4',
+                            text: '#333333',
+                            accent: '#8FCC00'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Poppins', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                        code: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+        }
+        code, pre {
+            font-family: 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text min-h-screen transition-colors duration-300">
+    
+    <!-- Navigation -->
+    <nav class="bg-light-ui dark:bg-dark-ui border-b border-light-border dark:border-dark-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-light-accent dark:text-dark-accent font-heading">
+                        💰 Iuran Manager
+                    </h1>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:flex space-x-4">
+                    <a href="/" class="px-4 py-2 rounded-lg hover:bg-light-element dark:hover:bg-dark-element transition">
+                        Dashboard
+                    </a>
+                    <a href="/users" class="px-4 py-2 rounded-lg hover:bg-light-element dark:hover:bg-dark-element transition">
+                        Users
+                    </a>
+                    <a href="/expenses" class="px-4 py-2 rounded-lg hover:bg-light-element dark:hover:bg-dark-element transition">
+                        Expenses
+                    </a>
+                    <a href="/docs" target="_blank" class="px-4 py-2 rounded-lg hover:bg-light-element dark:hover:bg-dark-element transition">
+                        API Docs
+                    </a>
+                </div>
+                
+                <!-- Dark Mode Toggle -->
+                <button 
+                    onclick="toggleDarkMode()"
+                    class="p-2 rounded-lg bg-light-element dark:bg-dark-element hover:bg-light-border dark:hover:bg-dark-border transition"
+                    aria-label="Toggle dark mode"
+                >
+                    <svg class="w-6 h-6 hidden dark:block" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>
+                    </svg>
+                    <svg class="w-6 h-6 block dark:hidden" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="content">
+            <!-- Hero Section -->
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 font-heading">
+                    Sistem Manajemen Dana Iuran
+                </h2>
+                <p class="text-lg text-light-text/70 dark:text-dark-text/70 mb-8">
+                    Kelola iuran dengan mudah, transparan, dan modern
+                </p>
+                
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                    <!-- Total Users -->
+                    <div class="bg-light-ui dark:bg-dark-ui rounded-xl p-6 border border-light-border dark:border-dark-border">
+                        <div class="text-3xl font-bold text-light-accent dark:text-dark-accent mb-2" id="total-users">-</div>
+                        <div class="text-sm text-light-text/70 dark:text-dark-text/70">Total Members</div>
+                    </div>
+                    
+                    <!-- Total Balance -->
+                    <div class="bg-light-ui dark:bg-dark-ui rounded-xl p-6 border border-light-border dark:border-dark-border">
+                        <div class="text-3xl font-bold text-light-accent dark:text-dark-accent mb-2" id="total-balance">-</div>
+                        <div class="text-sm text-light-text/70 dark:text-dark-text/70">Total Balance</div>
+                    </div>
+                    
+                    <!-- Total Expenses -->
+                    <div class="bg-light-ui dark:bg-dark-ui rounded-xl p-6 border border-light-border dark:border-dark-border">
+                        <div class="text-3xl font-bold text-light-accent dark:text-dark-accent mb-2" id="total-expenses">-</div>
+                        <div class="text-sm text-light-text/70 dark:text-dark-text/70">Total Expenses</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+                <a href="/admin" class="group bg-light-ui dark:bg-dark-ui hover:bg-light-element dark:hover:bg-dark-element border border-light-border dark:border-dark-border rounded-xl p-6 transition cursor-pointer">
+                    <div class="text-3xl mb-3">👥</div>
+                    <h3 class="text-lg font-semibold mb-2 font-heading">Manage Users</h3>
+                    <p class="text-sm text-light-text/70 dark:text-dark-text/70">Add members & admins</p>
+                </a>
+                
+                <a href="/admin/incomes" class="group bg-light-ui dark:bg-dark-ui hover:bg-light-element dark:hover:bg-dark-element border border-light-border dark:border-dark-border rounded-xl p-6 transition cursor-pointer">
+                    <div class="text-3xl mb-3">💵</div>
+                    <h3 class="text-lg font-semibold mb-2 font-heading">Record Income</h3>
+                    <p class="text-sm text-light-text/70 dark:text-dark-text/70">Add member contributions</p>
+                </a>
+                
+                <a href="/admin/expenses" class="group bg-light-ui dark:bg-dark-ui hover:bg-light-element dark:hover:bg-dark-element border border-light-border dark:border-dark-border rounded-xl p-6 transition cursor-pointer">
+                    <div class="text-3xl mb-3">💸</div>
+                    <h3 class="text-lg font-semibold mb-2 font-heading">Create Expense</h3>
+                    <p class="text-sm text-light-text/70 dark:text-dark-text/70">Draft & confirm expenses</p>
+                </a>
+                
+                <a href="/docs" target="_blank" class="group bg-light-ui dark:bg-dark-ui hover:bg-light-element dark:hover:bg-dark-element border border-light-border dark:border-dark-border rounded-xl p-6 transition cursor-pointer">
+                    <div class="text-3xl mb-3">📚</div>
+                    <h3 class="text-lg font-semibold mb-2 font-heading">API Docs</h3>
+                    <p class="text-sm text-light-text/70 dark:text-dark-text/70">Swagger documentation</p>
+                </a>
+            </div>
+            
+            <!-- Recent Activity -->
+            <div class="bg-light-ui dark:bg-dark-ui rounded-xl p-6 border border-light-border dark:border-dark-border">
+                <h3 class="text-xl font-semibold mb-4 font-heading">Recent Users</h3>
+                <div id="recent-users" class="space-y-3">
+                    <div class="text-center py-8 text-light-text/50 dark:text-dark-text/50">
+                        Loading...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="mt-12 py-6 border-t border-light-border dark:border-dark-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-light-text/50 dark:text-dark-text/50">
+            <p>Iuran Management System • Built with Cloudflare Workers + Hono + D1</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Dark mode toggle
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+        }
+        
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'false') {
+            document.documentElement.classList.remove('dark');
+        }
+        
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+        
+        // Load stats
+        async function loadStats() {
+            try {
+                // Get users
+                const usersRes = await fetch('/admin/users');
+                const users = await usersRes.json();
+                
+                const members = users.filter(u => u.role === 'member');
+                const totalBalance = members.reduce((sum, u) => sum + u.balance, 0);
+                
+                document.getElementById('total-users').textContent = members.length;
+                document.getElementById('total-balance').textContent = formatCurrency(totalBalance);
+                
+                // Get expenses
+                const expensesRes = await fetch('/admin/expenses');
+                const expenses = await expensesRes.json();
+                const confirmedExpenses = expenses.filter(e => e.status === 'confirmed');
+                const totalExpenses = confirmedExpenses.reduce((sum, e) => sum + e.amount, 0);
+                
+                document.getElementById('total-expenses').textContent = formatCurrency(totalExpenses);
+                
+                // Show recent users
+                const recentUsers = members.slice(0, 5);
+                const usersHTML = recentUsers.map(user => `
+                    <div class="flex items-center justify-between p-4 bg-light-element dark:bg-dark-element rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-light-accent/20 dark:bg-dark-accent/20 flex items-center justify-center text-light-accent dark:text-dark-accent font-semibold">
+                                ${user.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <div class="font-medium">${user.name}</div>
+                                <div class="text-sm text-light-text/70 dark:text-dark-text/70">Member</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-semibold text-light-accent dark:text-dark-accent">${formatCurrency(user.balance)}</div>
+                            <a href="/view/${user.unique_token}" class="text-xs text-light-text/50 dark:text-dark-text/50 hover:text-light-accent dark:hover:text-dark-accent">View Report →</a>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('recent-users').innerHTML = usersHTML || '<div class="text-center py-8 text-light-text/50 dark:text-dark-text/50">No users yet</div>';
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Load on page load
+        loadStats();
+    </script>
+</body>
+</html>
